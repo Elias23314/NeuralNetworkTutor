@@ -501,13 +501,14 @@ The site must be served over HTTP; opening \texttt{dist/index.html} directly fro
 
 \textbf{Expected results.} Every learner's network starts from the same seed (7). In the playground at the default nudge size, test accuracy reaches about 92\% after one pass of 60,000 images.
 
+
 \section*{Appendix: Code Architecture Overview}
 \label{app:architecture}
 
 NN-Tutor is a React and TypeScript web app. Everything including the training of the network is run on the users browser. 
 The code is split into four layers, shown in Figure~\ref{fig:architecture}.
 
-Each tutorial page (the start page, Parts 1 to 4, and the playground) has its own folder, and pieces every page shares, such as headings, quizzes, and the navigation bar, sit in common folders. The math functions \verb|error.ts| and \verb|blame.ts| also sit here. 
+Each tutorial page (the start page, Parts 1 to 4, and the playground) has its own folder, and pieces every page shares, such as headings, quizzes, and the navigation bar, sit in common folders. The math functions \verb|error.ts|, \verb|slope.ts| and \verb|blame.ts|  also sit here. 
 At the bottom, the engine holds all the neural network math in plain TypeScript with no interface code, so the same code runs in the page, in a background thread, and in the automated tests.
 
 The engine stores the  network as flat arrays of weights.
