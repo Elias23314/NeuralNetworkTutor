@@ -1,0 +1,4 @@
+I used Claude (Anthropic), an AI assistant, during this project.
+Specific visualizations, segments, and lesson structure were created and then claude asked to implement them according to specifications in type script and react.
+Similarly adjustments made on user feedback were informed by interviews and educational theory, and then claude was asked to implement changes to the code base. 
+Claude was also asked to write the automated tests and found and fixed bugs used in vitest. 
