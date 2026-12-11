@@ -1,0 +1,246 @@
+/* Part 4: the backward pass. */
+
+.layer .up {
+  color: var(--excite);
+}
+.layer .down {
+  color: var(--inhibit);
+}
+
+/* Step 1 and 7: the digit beside its percentages. */
+.l4-problem {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+.l4-digit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Step 2: each output's percentage, target and message. */
+.l4-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 14px 0 10px;
+}
+.l4-msg {
+  display: grid;
+  grid-template-columns: 18px minmax(120px, 1fr) minmax(220px, 1.1fr);
+  gap: 12px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.l4-msg.head {
+  font-size: 12px;
+  color: var(--muted);
+}
+.l4-msg .tr {
+  height: 12px;
+  background: var(--track);
+  border-radius: 3px;
+  position: relative;
+}
+.l4-msg .tr i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--bar);
+}
+.l4-msg.answer .tr i {
+  background: var(--excite);
+}
+.l4-msg.answer .dg,
+.l4-msg.wrong .dg {
+  font-weight: 700;
+}
+.l4-msg .tgt {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink);
+}
+.l4-msg .say {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.l4-msg .say.up {
+  color: var(--excite);
+  font-weight: 600;
+}
+.l4-msg .say.down {
+  color: var(--inhibit);
+  font-weight: 600;
+}
+.l4-msg .say.quiet {
+  color: var(--muted);
+}
+.l4-msg .strength {
+  flex: 0 0 70px;
+  height: 8px;
+  background: var(--line-3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.l4-msg .strength i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.l4-points {
+  margin: 8px 0 0 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.l4-points li + li {
+  margin-top: 4px;
+}
+
+/* Step 3: the connections into the outputs. */
+.l4-last {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 14px;
+}
+.l4-conn {
+  cursor: pointer;
+}
+.l4-explain {
+  background: var(--soft);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.l4-formula {
+  margin: 8px 0;
+}
+.formula {
+  font-size: 15px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+/* Step 4: what one neuron hears. */
+.chip.l4-silent {
+  border-style: dashed;
+  color: var(--muted);
+}
+.l4-heard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.l4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.l4-table caption {
+  text-align: left;
+  margin-bottom: 6px;
+}
+.l4-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.l4-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line-3);
+}
+.l4-table tr.hl td {
+  background: var(--soft);
+  font-weight: 600;
+}
+.l4-table tr.total td {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: none;
+  font-weight: 700;
+}
+.l4-part {
+  display: inline-block;
+  width: 54px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--line-3);
+  border-radius: 3px;
+  overflow: hidden;
+  vertical-align: 0;
+}
+.l4-part i {
+  display: block;
+  height: 100%;
+}
+.l4-part i.up {
+  background: var(--excite);
+}
+.l4-part i.down {
+  background: var(--inhibit);
+}
+
+/* Step 7: the loop. */
+.l4-loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.l4-pill {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+}
+.l4-pill.on {
+  border-color: var(--excite);
+  background: var(--excite);
+  color: #fff;
+}
+
+/* Step 8. */
+.l4-compare {
+  margin-top: 12px;
+  max-width: 640px;
+}
+
+@media (max-width: 900px) {
+  .l4-last,
+  .l4-heard {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .l4-problem {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .l4-msg {
+    grid-template-columns: 14px minmax(70px, 1fr) auto;
+    gap: 8px;
+  }
+  .l4-msg .strength {
+    display: none;
+  }
+}

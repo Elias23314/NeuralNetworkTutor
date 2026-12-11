@@ -1,0 +1,327 @@
+/* Part 2: the forward pass, the training loop, the ripple, and why updates help. */
+
+/* The ten percentages. */
+.pbars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pbar {
+  display: grid;
+  grid-template-columns: 18px 1fr 56px 150px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.pbar .tr {
+  height: 12px;
+  background: var(--track);
+  border-radius: 3px;
+  position: relative;
+}
+.pbar .tr i,
+.pbar .tr b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+.pbar .tr i {
+  background: var(--bar);
+  transition: width 0.35s ease;
+}
+.pbar .tr b {
+  background: #d6d8dc;
+}
+.pbar.answer .tr i {
+  background: var(--excite);
+}
+.pbar.guess .dg,
+.pbar.guess .pv {
+  font-weight: 700;
+}
+.pbar .pv {
+  text-align: right;
+}
+.pbar .nt {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pbar.answer .nt {
+  color: var(--excite);
+  font-weight: 600;
+}
+.pbar .nt .up {
+  color: var(--excite);
+  font-family: var(--mono);
+}
+.pbar .nt .down {
+  color: var(--inhibit);
+  font-family: var(--mono);
+}
+
+/* Step 2: the forward pass. */
+.fpass-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 12px 0 8px;
+}
+
+/* Step 4: the training loop. */
+.loop2-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.loop2-img {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.loop2-img figcaption {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+.cycle {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+}
+.cycle li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-size: 15px;
+  background: var(--card);
+}
+.cycle li.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.cycle li.back {
+  border: none;
+  background: none;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cycle .cn {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  border: 1.4px solid currentColor;
+  font-size: 11.5px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+}
+.loop2-say {
+  min-width: 0;
+}
+
+/* Step 5: the ripple. */
+.ripple-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ripple-control input[type='range'] {
+  flex: 1 1 220px;
+  accent-color: var(--excite);
+}
+.ripple-w {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--excite);
+  min-width: 64px;
+}
+.flow2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.flow2 .fb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+.flow2 .fb .fl {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.flow2 .fb.on,
+.flow2 .fb.changed {
+  border-color: var(--excite);
+  background: #eef3fe;
+  color: var(--excite);
+}
+.flow2 .fo {
+  color: var(--muted);
+}
+.ripple-bars {
+  margin-top: 16px;
+}
+
+/* Step 6: three views. */
+.view-h {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 22px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2);
+}
+.view-h:first-of-type {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: none;
+}
+.view-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.view-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.hist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.hist .now {
+  color: var(--excite);
+  font-weight: 700;
+}
+.hist .arrow,
+.carry .arrow {
+  color: var(--muted);
+  margin: 0 4px;
+}
+.task-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.task-control input[type='range'] {
+  flex: 1 1 240px;
+  accent-color: #15803d;
+}
+.task-read {
+  font-size: 15px;
+}
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 460px;
+}
+.tile {
+  padding: 2px;
+  border-radius: 5px;
+  background: #fbd5cb;
+  border: 1.5px solid #eba996;
+  display: flex;
+  justify-content: center;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+.tile.ok {
+  background: #bbf0cd;
+  border-color: #6cc98d;
+}
+/* The digit's white paper takes on the tile's color, so the whole tile reads as right or wrong. */
+.tile canvas {
+  mix-blend-mode: multiply;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  display: block;
+}
+.carry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.carry-tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.carry-tile figcaption {
+  font-size: 12px;
+}
+.carry-tile b {
+  color: var(--excite);
+}
+.carry-sum {
+  max-width: 460px;
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .loop2-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .loop2-say {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .pbar {
+    grid-template-columns: 14px 1fr 50px;
+  }
+  .pbar .nt {
+    grid-column: 2 / -1;
+    margin-top: -3px;
+  }
+  .loop2-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cycle {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .view-row {
+    flex-direction: column;
+  }
+}

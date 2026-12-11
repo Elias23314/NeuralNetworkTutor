@@ -1,0 +1,146 @@
+/* Part 3: the update, the cost, one weight, all the weights, a training run. */
+
+/* Step 1: the training loop, with the update's two jobs in the middle. */
+.ubox-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 15.5px;
+}
+.ubox-step {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.ubox-arrow {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+/* Step 2: the cost table. */
+.err-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.gaptab {
+  border-collapse: collapse;
+  font-size: 15px;
+  min-width: 340px;
+}
+.gaptab th {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 4px 0 6px 28px;
+  border-bottom: 1px solid var(--line-2);
+}
+.gaptab td {
+  text-align: right;
+  padding: 4px 0 4px 28px;
+  border-bottom: 1px solid var(--line-3);
+}
+.gaptab th:first-child,
+.gaptab td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.gaptab tr.answer td {
+  color: var(--excite);
+  font-weight: 600;
+}
+.gaptab tfoot td {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: none;
+  padding-top: 8px;
+  font-weight: 600;
+}
+.gaptab tfoot td:first-child {
+  text-align: left;
+}
+
+/* Steps 3 and 4: one weight's error curve. */
+.knob-row {
+  display: grid;
+  grid-template-columns: minmax(0, 600fr) minmax(0, 340fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 10px;
+}
+.kchart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.knob-read {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rate-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Step 5: all the weights. */
+.allk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.tilts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tilt {
+  display: grid;
+  grid-template-columns: 64px 1fr 72px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.tilt.on {
+  font-weight: 700;
+}
+.tilt.on .nm {
+  color: var(--excite);
+}
+.tilt .tb {
+  height: 10px;
+  position: relative;
+  background: linear-gradient(to right, transparent calc(50% - 1px), var(--line) calc(50% - 1px), var(--line) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.tilt .tb i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+}
+.tilt .tb i.neg {
+  background: var(--excite);
+}
+.tilt .tb i.pos {
+  background: var(--inhibit);
+}
+.tilt .tvv {
+  text-align: right;
+}
+.allk-result {
+  margin-top: 12px;
+}
+
+@media (max-width: 1100px) {
+  .knob-row,
+  .allk-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .err-row {
+    flex-direction: column;
+  }
+        }

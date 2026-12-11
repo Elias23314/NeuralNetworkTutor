@@ -1,0 +1,299 @@
+/* Part pages. Panels, buttons and text styles come from playground.css. */
+.layer {
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+.sec {
+  margin-top: 24px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  padding: 48px 0 32px;
+  flex-wrap: wrap;
+}
+.head > div:first-child {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+.head h1 {
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  max-width: 720px;
+}
+.where {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.num {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.where .name {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: none;
+}
+.chip {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--btn-line);
+  background: var(--card);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.chip[aria-pressed='true'] {
+  border: 2px solid var(--ink);
+  background: var(--page);
+  font-weight: 500;
+  padding: 0 13px;
+}
+.chip:disabled {
+  cursor: default;
+  color: var(--ink);
+}
+.chip:disabled:not([aria-pressed='true']) {
+  color: var(--muted);
+  border-color: var(--line-2);
+}
+
+.chip.right,
+.chip.right[aria-pressed='true'] {
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Quick check */
+.retr {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.retr .k {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.retr .chip {
+  height: 34px;
+}
+.retr-recap {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-2);
+  line-height: 1.5;
+}
+.retr-recap svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* Two-column layout */
+.grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 680fr) minmax(0, 496fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Brain table */
+.brain {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.brain .bh {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brain-scroll {
+  overflow-x: auto;
+}
+.brain table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+.brain th {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: left;
+  padding: 12px 24px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line-2);
+}
+.brain td {
+  font-size: 15.5px;
+  line-height: 1.45;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line-3);
+  vertical-align: top;
+}
+.brain tr.so td {
+  background: var(--soft);
+  font-weight: 500;
+  border-bottom: none;
+}
+
+/* Say it in one sentence */
+.repack {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 14px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.repack .k {
+  font-size: 14px;
+  color: #c7cbd1;
+  font-weight: 500;
+}
+.repack .qq {
+  font-size: 22px;
+  line-height: 1.6;
+}
+.repack .blank {
+  display: inline-block;
+  width: 160px;
+  border: none;
+  border-bottom: 2px solid #fff;
+  background: transparent;
+  color: #fff;
+  padding: 0 8px;
+  margin: 0 6px;
+  font-weight: 600;
+  font-size: 22px;
+}
+.repack .blank::placeholder {
+  color: #8e949c;
+  font-weight: 400;
+  font-size: 16px;
+}
+.repack .model {
+  font-size: 16px;
+  color: #e4e6ea;
+  border-top: 1px solid #3a3f46;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.repack .btn.sec:disabled {
+  background: transparent;
+  color: #8e949c;
+  border-color: #3a3f46;
+}
+
+.exits {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+a.btn {
+  text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+  .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  }
+@media (max-width: 760px) {
+  .layer {
+    padding: 0 16px 64px;
+  }
+  .head {
+    padding: 32px 0 24px;
+  }
+  .head h1 {
+    font-size: 32px;
+  }
+          .repack {
+    padding: 22px 20px;
+  }
+  .repack .qq {
+    font-size: 19px;
+  }
+}
+
+/* "Up next", inside the say-it card. */
+.repack .next-up {
+  border-top: 1px solid #3a3f46;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.repack .next-up p {
+  font-size: 17px;
+  line-height: 1.55;
+  color: #e4e6ea;
+  max-width: 820px;
+}
+
+/* A numbered step heading. */
+.fnum-lg {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
