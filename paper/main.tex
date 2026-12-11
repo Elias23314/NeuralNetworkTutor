@@ -1,0 +1,569 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage{oxycomps}
+\graphicspath{{figures/}}
+
+\hypersetup{
+    pdftitle={NN-Tutor: An Interactive Tutorial on How Neural Networks Learn},
+    pdfauthor={Elias Davatzes}
+}
+
+\title{NN-Tutor: An Interactive Tutorial on How Neural Networks Learn}
+\author{Elias Davatzes}
+\email{Davatzes@oxy.edu}
+\affiliation{Occidental College}
+
+\begin{document}
+\maketitle
+
+% ===========================================================================
+\begin{abstract}
+This paper explores the design process and evaluative testing of NN-Tutor, a free interactive web tutorial that teaches beginners how a neural network learns from data.
+The tutorial design takes users through a single small network as it trains on a labeled dataset of handwritten digits.
+The project revisits the same continuous example across four levels of increasingly technical depth.
+The design was revised through user interviews to address common problems and roadblocks faced by novices in learning about neural networks.
+A study was conducted on the final design with ten participants to measure its effectiveness as a learning tool.
+In post-tutorial interviews, participants scored a mean of 6.5 out of 8 on explaining how a neural network learns, and nine of ten could use that information to give responses about AI behavior not covered in the tutorial.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction and Problem Context}
+\label{sec:intro}
+
+Neural networks now sit inside tools most people use every day, yet the majority of people who interact with these systems do not understand how they work.
+Many AI researchers argue that understanding how AI functions is becoming an essential skill for everyone, not just computer scientists \cite{Long2020,Ng2021}.
+Without an understanding of these systems, users have no way to critically evaluate how to use these tools or interpret their outputs.
+The consequences of this gap can be serious.
+In 2023, a New York lawyer submitted a court brief citing six cases that did not exist.
+He had attempted to use ChatGPT to find relevant cases, and ChatGPT had returned six hallucinated cases that fit the bill.
+He told the court that he assumed the chatbot was ``like a super search engine'' and was not aware that the cases ``could be made up'' \cite{Mata2023}.
+His misconception about how chatbots functioned left him without the means to evaluate what it produced.
+Because he thought it worked like a data retrieval tool, he had no reason to disbelieve a confident, specific wrong answer.
+This sort of misconception is not unique to this example.
+In a survey of 195 fifth and sixth graders, Mertala and Fagerlund found a widespread belief that AI has its knowledge ``pre-installed'' rather than learned from data \cite{Mertala2024}.
+
+With the increased acknowledgement of the importance of AI literacy, open-source educational tools that teach about neural networks have been growing in popularity.
+The problem is that these tools often assume a baseline of technical knowledge.
+Textbooks and video series explain the training process well but assume that the reader is familiar with calculus and linear algebra \cite{Nielsen2015,Sanderson2017}.
+Interactive web explainers like TensorFlow Playground allow users to train a real network in the browser, but expect them to already know terms like weight, activation function, and learning rate \cite{Smilkov2017}.
+One technique that has been shown to be effective in teaching beginners is interactive visualization, which lets the user interact with the network rather than just read about it.
+Research on algorithm visualization found that how actively learners engage with a visualization predicts what they learn better than what the visualization shows \cite{Hundhausen2002}.
+CNN Explainer applies this principle to teach about convolutional neural networks (CNNs) \cite{Wang2021}.
+However, it explains only how a trained network makes a prediction, not how the network learned to make that prediction.
+In a pre-survey done by the researchers behind CNN Explainer, 8 of 19 students named the training process, and 8 named backpropagation, among the hardest topics to understand through available literature \cite{Wang2021}.
+This is a significant gap, because learning from data is an idea that AI literacy frameworks single out as essential.
+Long and Magerko list understanding that computers learn from data, and the steps that learning involves, among the core competencies of AI literacy \cite{Long2020}, and the AI4K12 initiative makes ``computers can learn from data'' one of five big ideas every student should learn \cite{Touretzky2019}.
+
+Neural Network Tutor (NN-Tutor) is a free interactive web tutorial that aims to address this gap in educational resources.
+It introduces a simple neural network, and then follows it as it learns to read handwritten digits from the MNIST dataset \cite{LeCun1998}, covering the entire process of learning (Figure~\ref{fig:whole}).
+The tutorial is divided into four parts; the first part introduces the neural network, and Parts 2 through 4 go over how the network adjusts as it trains on data.
+The parts build upon each other, with each subsequent part revisiting the same network at greater depth.
+
+NN-Tutor is designed for college or high school students outside computer science who have no background in machine learning or calculus.
+This is the demographic most likely to be actively using AI tools but least likely to have the educational background to know how they work.
+This is also the audience existing resources serve least.
+My goal is for a user who finished the tutorial to be able to explain how a neural network learns from data, and to carry that understanding into how they use and evaluate AI systems.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig1-whole-network.jpg}
+    \caption{Part 1 of NN-Tutor culminates by showing the whole network reading a digit from the MNIST test set before any practice. The inputs (left) feed two hidden layers of 16 nodes, which feed ten outputs shown as percentages (right). The highlighted lines are connections the learner explored in earlier steps (blue positive, dashed orange negative).}
+    \label{fig:whole}
+\end{figure*}
+
+% ===========================================================================
+\section{Technical Background}
+\label{sec:background}
+
+To understand how NN-Tutor addresses this problem domain, it is useful to review what a neural network is, how it learns from examples, how NN-Tutor implements one, and the teaching approach the tutorial follows.
+
+\subsection{What is a Neural Network?}
+
+A neural network, in its broadest sense, is a program that learns to map inputs to outputs from labeled examples.
+Networks come in many different variations, but all operate on some of the same fundamental principles.
+NN-Tutor uses a variation called a multilayer perceptron to classify images.
+It takes an image of a handwritten number from 0 to 9 and then learns to correctly guess what that number is.
+This is one of the most common simple neural networks and a good example for teaching the basic principles \cite{Goodfellow2016}.
+
+In NN-Tutor's example it works like this: an image (the handwritten digit) is broken down into pixels, and each pixel becomes a decimal between 0 and 1 depending on how dark it is.
+These numbers become the network's input.
+Every input is connected to all the nodes in the next layer of the network.
+Each of these connections carries a weight, a number that sets how strongly that input influences the node.
+Each node multiplies every incoming value by its connection's weight, adds the results, and then passes the sum through an activation function, which determines the value that the node passes on to the next layer.
+The network repeats this process, layer to layer, until it reaches the output layer.
+The final output layer has 10 nodes, each node corresponding to one of its possible guesses (0--9).
+It takes all the values from the previous layer and turns them into probabilities that add up to one.
+The node with the highest probability becomes the network's guess.
+This whole process of turning an input into an output is called a forward pass.
+Figure~\ref{fig:whole} depicts the full network.
+
+\subsection{How a Network Learns}
+
+Networks learn by adjusting the weights of the connections between nodes.
+Changing the weights changes the output of the next node, which eventually changes the probabilities in the output nodes.
+So the trick behind a network learning is finding out which weights to change, and how to change them, in order to make the network's eventual guess the most accurate.
+The problem is that networks can be massive in scale, with billions or even trillions of weights, so it is almost impossible to know which weights to change or how changing a weight will affect the output.
+Luckily, humans do not need to change the weights by hand.
+The network goes through a process of training where it is fed labeled data: data for which the correct answer is already known.
+The network's outputs are compared with that answer to see how far off its guess was.
+So if the image was a 9, the node that represents 9 should be 100\% and the others should be 0\%.
+A math function called a loss function then turns the gap between the network's guesses and the correct answer into a single number.
+Now it is just a matter of changing the weights so that the loss is minimized.
+The network does this through a process called backpropagation, passing blame for the error backward from the output layer, layer by layer, so that each weight is nudged according to how much it contributed to the mistake \cite{Rumelhart1986}.
+
+\subsection{Implementation}
+
+NN-Tutor is a static web application written in TypeScript with the React library, built and served with Vite.
+Its technical side is split into two parts.
+The first is a neural network engine written in TypeScript, which trains a small feedforward network live in the learner's browser, saving snapshots of the network's weights at chosen points in training.
+The second is the interactive web interface built on top of the saved snapshots.
+This allows the user to interact with visualizations of the network and observe how the network actually changes.
+
+When the tutorial opens, the browser downloads the original MNIST files, decompresses them, and converts each image into a list of 784 numbers.
+Training of the network is run in a Web Worker background thread.
+The page sends the worker simple commands when the learner presses play or pause or changes the learning rate, and the worker trains the model in short bursts.
+It reports back the network's accuracy and loss and, at chosen points in training, a snapshot of all its weights.
+
+These snapshots are what allow for interactive visualizations.
+For example, when a learner turns a weight, the page copies the snapshot, changes that one weight, and reruns the forward pass.
+That way, what appears on screen is the true output of that modified network, not an approximation.
+Networks and charts are drawn as SVG.
+
+Every user's network starts out with the same seeded weights, so the accuracy the tutorial reports is the same for every user.
+No data is collected from the user.
+
+\subsection{Spiral Curriculum}
+\label{sec:spiral}
+
+NN-Tutor's tutorial structure is informed by Bruner's spiral curriculum \cite{Bruner1960}.
+Bruner's spiral curriculum puts forward the idea that any subject can first be taught in a simple, honest way before being revisited at greater depth.
+The spiral curriculum allows novices to be introduced to complex topics without being bogged down by terminology and specifics.
+After learners gain a better intuitive understanding of the subject, they can fill in their understanding with those specifics.
+NN-Tutor applies this to a single process, training, which it revisits across four parts of increasing depth, so a learner who stops after any part still holds an accurate picture of how a network learns.
+Ideas are first introduced through a concrete example in plain language, introducing formal terminology only once the idea is understood, an order Fyfe et al.\ call concreteness fading \cite{Fyfe2014}.
+Section~\ref{sec:edu} describes how each part puts this into practice.
+
+% ===========================================================================
+\section{Prior Work}
+\label{sec:prior}
+
+NN-Tutor draws on three bodies of work to ground its design: interactive tools that explain neural networks, research on how learners engage with educational visualizations, and studies about teaching machine learning to novices.
+
+\subsection{Interactive Explanations of Neural Networks}
+
+Visualization has become a common technique for explaining neural networks, and many open-source visualizations of neural networks exist on the internet.
+However, a survey of visual analytics for deep learning by Hohman et al.\ \cite{Hohman2019} found that most visualization tools are built for researchers who are looking to do further analysis on models they already understand.
+A smaller subset of these visualization tools is built for learners.
+
+TensorFlow Playground trains small networks in the browser on simple two-dimensional data, letting users change the number of layers, the activation function, and the learning rate while watching the network find patterns \cite{Smilkov2017}.
+GAN Lab applies the same approach to generative adversarial networks \cite{Kahng2019}.
+Harley's visualization shows the activation of every node as a network classifies a digit the user draws, but the network shown has already been trained \cite{Harley2015}.
+Teachable Machine lets anyone train an image classifier on their own examples without writing code, but keeps the model's inner workings out of view \cite{Carney2020}.
+CNN Explainer walks users through the forward pass of a CNN, offering an overview of the whole model, animations of each layer's operation, and interactive formulas \cite{Wang2021}.
+
+These tools all share an idea that Victor \cite{Victor2011} called explorable explanations: a user learns better when they are able to change an example and see the result than when reading static text.
+Each of these tools shows the structure of a neural network and how it generates outputs from inputs, but none of them teaches the user how the model trains.
+NN-Tutor fills this gap by applying the same data visualization principles while focusing on teaching the user how the network trains.
+
+\subsection{Engagement and Learning Design}
+\label{sec:engagement}
+
+Research on algorithm visualization shows that how a user interacts with a visualization is more important than the visualization alone.
+A meta-study of 24 experiments by Hundhausen et al.\ \cite{Hundhausen2002} found that what learners do with a visualization was a better predictor of learning than what the visualization shows.
+Naps et al.\ \cite{Naps2002} turned this into an engagement taxonomy that consists of six levels:
+\begin{enumerate}
+    \item No viewing: no visualization
+    \item Viewing: learner watches with no interaction
+    \item Responding: learner answers questions related to the visualization
+    \item Changing: learner changes the visualization and observes the result
+    \item Constructing: learner builds their own visualization
+    \item Presenting: learner teaches the visualization to someone else
+\end{enumerate}
+Common educational media like video or textbooks engage learners at the level of viewing.
+NN-Tutor, by offering interactive visualizations, engages learners at a higher level by allowing them to change data visualizations and observe the results.
+
+Once interactive data visualization was chosen as the medium in which to engage students, learning theory was considered to determine how the materials should be sequenced.
+Cognitive load theory warns that working memory is limited, so a learner who meets a new concept, new notation, and a new example all at once may learn none of them \cite{Sweller1988}.
+This supports the design choice to introduce the user to a basic understanding of the network before slowly letting them explore more of its complexities.
+Dropping novices into the full complexity of the network would introduce too many unfamiliar terms and concepts for them to accurately retain them all.
+
+\subsection{Teaching Machine Learning to Non-Specialists}
+
+Teaching AI to someone with a background in math and computer science is a different task from teaching a non-specialist.
+Sulmont et al.\ \cite{Sulmont2019} interviewed ten instructors who teach machine learning to non-computer-science majors.
+The instructors reported that students attribute human qualities such as intuition to computers, underestimate how much human decision-making goes into a model, and struggle to see which problems machine learning is suited for.
+They consistently named learning the math as a barrier to entry.
+Hitron et al.\ \cite{Hitron2019} taught thirty children aged 10 to 13 and found that their understanding of machine learning improved significantly only when both data labeling and model evaluation were uncovered rather than hidden.
+Salles et al.\ \cite{Salles2020} looked at common analogies used for teaching and found that describing networks in brain-like terms invites people to treat them as minds and to attribute humanlike qualities to them.
+
+Together, these studies suggest that an educational tool that teaches learners about both data labeling and model evaluation, while avoiding math, a common barrier to entry for novices, should be effective at teaching neural networks to beginners with no technical background.
+
+% ===========================================================================
+\section{Methods}
+\label{sec:methods}
+
+This section describes the design of NN-Tutor and how it changed through iterative design.
+Each decision is justified by prior work and the project's goals, and set against the alternatives considered.
+
+\subsection{Tutorial Design}
+\label{sec:tutorial}
+
+NN-Tutor's goal is to teach beginners, with no prior knowledge of neural networks, how a neural network learns from data.
+Its design serves two learning objectives, which the evaluation in Section~\ref{sec:metrics} measures:
+\begin{itemize}
+    \item \textbf{LO1:} The user should be able to explain, in their own words, how a neural network learns from data.
+    \item \textbf{LO2:} The user should be able to apply that knowledge to think more critically about AI behavior.
+\end{itemize}
+To meet these two learning objectives, I built an interactive web tutorial.
+This was chosen over alternative forms of educational material, such as a video or written text.
+Video series and textbooks are proven formats for teaching neural networks, but as mentioned in Section~\ref{sec:engagement}, they place the learner in the role of viewer and assume a mathematical background.
+A guided web tutorial engages the learner actively and is free and easy to access.
+
+The start page frames the tutorial with three questions: why a network can confuse things that look very different to a person, why the data it trains on matters, and how a machine can learn without humans telling it explicit rules.
+It presents the parts in order and offers a playground as a separate entry point.
+
+\textbf{Part 1: What is a neural network?}
+Part 1 introduces the multilayer perceptron to the user.
+It follows a handwritten 7 from input to guess and introduces new terms and ideas as the learner works through the network.
+The input image becomes a grid of 784 numbers, and the learner picks a pixel to see its connections, a node to watch it add up its inputs, and an output to see the totals become percentages.
+The last step shows the whole network at once (Figure~\ref{fig:whole}).
+Before practice the network guesses 0; after training it predicts 7 at over 99.9\%.
+
+\textbf{Part 2: What changes inside when it learns?}
+Part 2 shows that training is forward passes plus updates.
+The learner is introduced to the broad idea that a network trains by updating its weights.
+The learner turns one weight and watches the change ripple through to all ten percentages, then runs the training loop on a single 7, raising its percentage from 10\% to 94\%.
+A grid of 100 test digits shows how, through training, the network gets better at guessing all the numbers (Figure~\ref{fig:grid}).
+It also clearly shows that even after training the network is still making a guess and does not get every digit right.
+A final view shows that practicing on only one 7 makes the network better at reading 7s but not other digits.
+These two visualizations are meant to prompt the user to think about how the data the model trains on affects its outputs.
+
+\textbf{Part 3: How does that help the network improve?}
+Part 3 introduces the loss function and how it defines the error as one number, then has the learner adjust one weight and see how it affects the error.
+It then introduces the idea that the slope of the error at a weight tells the learner which direction the weight needs to be adjusted to minimize the error.
+A visualization of a single weight is given, and the learner picks how much they want to move the weight by.
+They then watch the weight settle into its lowest point and see how larger nudges often overshoot (Figure~\ref{fig:nudges}).
+The learner then nudges all the weights at once and watches the error fall.
+
+\textbf{Part 4: How does the network know what to change?}
+Part 4 introduces the problem that in a massive network you need to work out how to adjust thousands of weights to minimize the error.
+It starts by explaining how the slope of a weight is calculated through blame, and then walks the user through how that blame is passed backward through the network (Figure~\ref{fig:blame}).
+
+\textbf{Part 5: Playground.}
+The playground lets learners train the network from scratch at one of four nudge sizes and draw their own digit for it to read (Figure~\ref{fig:playground}).
+The goal of this section is to have users try their own inputs.
+Drawing a letter instead of a number and watching the network fail to identify it is a great way to see how much the network's accuracy depends on its training data.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig2-task-grid.jpg}
+    \caption{Part 2's grid of 100 test digits, which the network never practices on. Green tiles are read correctly. Before practice the network gets 12 right; after one pass through the 60,000 practice images it gets 93 right.}
+    \label{fig:grid}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig3-big-nudges.jpg}
+    \caption{Part 3. The curve is the average error over 100 practice images as one weight is moved, with every other weight fixed. With the ``big'' nudge size, 12 nudges jump past the bottom of the valley and bounce back and forth before settling.}
+    \label{fig:nudges}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig4-blame.jpg}
+    \caption{Part 4. For a sloppy 7 that the network reads as a 1, each output carries a message (``be lower'' in orange, ``be higher'' in blue), and each connection's share of the blame is that message times the activity of the node feeding it. Silent nodes (dashed) pass no blame back.}
+    \label{fig:blame}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.75\columnwidth]{fig6-playground.jpg}
+    \caption{The playground after about one pass of practice, with a digit drawn by the learner, which the network reads as a 2.}
+    \label{fig:playground}
+\end{figure}
+
+\subsection{Educational Design}
+\label{sec:edu}
+
+NN-Tutor's design applies the spiral curriculum (Section~\ref{sec:spiral}) and the learning-design research in Section~\ref{sec:engagement}.
+Each principle is implemented concretely.
+
+\textbf{One network, one example, revisited at increasing depth.}
+Every part of the tutorial uses the same example network and input image for its data visualizations, and each part ends with a summary that is complete at that depth \cite{Bruner1960}.
+Using a constant network and example also means each step introduces only one new idea \cite{Sweller1988}.
+
+\textbf{Familiar language before terminology.}
+Parts 1 and 2 use no mathematics beyond multiplying and adding, and Parts 3 and 4 add only one new math concept each and avoid advanced notation \cite{Fyfe2014}.
+
+\textbf{Scaffolding.}
+Each part is a numbered sequence of short steps that teaches one piece of the network at a time before showing how it all comes together \cite{Wood1976}.
+
+\textbf{Active engagement.}
+The interactive design of the tutorial asks users to adjust visualizations and observe what those changes do to the network \cite{Naps2002}.
+
+\textbf{Measuring a weight's slope before teaching backpropagation.}
+Part 3 shows the user how to find out which way a weight needs to change to improve the network's guess.
+This becomes an integral step in Part 4 for helping the user understand why it is impossible to change all the weights by hand.
+Learners first meet the slope as something they can measure, and the slowness of measuring every weight one by one gives them a reason to need backpropagation.
+
+\subsection{Iterative Design}
+
+NN-Tutor was developed iteratively.
+During development, participants were asked to go through the site while describing what parts of the explanation were confusing, where they got stuck, and how the material could be presented more intuitively.
+One of the earliest design changes came from speaking with an instructor with experience teaching neural networks.
+The original site used an XOR network as its example network.
+I received feedback that beginner students had a hard time understanding XOR models despite their simplicity, and that a multilayer perceptron trained on the MNIST dataset was often much more easily grasped.
+
+Participants mentioned that early visualizations of the neural network presented them with too much information all at once.
+In response, Part 1 was restructured to go over the network one piece at a time: first how the input is gathered, then a single connection between nodes, and then how values move through the network, ending in a probability distribution.
+This was in line with cognitive load theory's warning against introducing too many new elements at once \cite{Sweller1988}.
+A preview of the full network was also added at the start of Part 1, so learners could see where each piece fit before it was broken down step by step.
+
+\subsection{Design Decisions and Alternatives}
+
+Several design decisions changed throughout the process, and many previous decisions that were backed by educational theory did not work in practice.
+
+\textbf{Sequential rather than simultaneous views.}
+CNN Explainer shows several levels of detail at once and then allows the user to investigate in an unstructured format.
+However, when a similar structure was attempted in NN-Tutor, participants in user walkthroughs said that it added to their confusion.
+NN-Tutor instead opted for a more structured format, which traded some freedom for a clear path.
+
+\textbf{Real digits rather than synthetic data.}
+TensorFlow Playground's two-dimensional data lets it draw exactly what the network has learned \cite{Smilkov2017}, but synthetic data can make ideas hard to transfer to realistic models \cite{Wang2021}.
+In user walkthroughs, participants found recognizing handwritten digits, and watching the network learn to recognize them, more intuitive and easier to understand.
+Additionally, learners can recognize and write a digit, and the network's real mistakes make the start page's question about confusion easier to connect to concrete examples.
+
+\textbf{A small network rather than a modern architecture.}
+A CNN or transformer is closer to current practice, but each adds operations that would have to be explained before training could even be shown.
+CNN Explainer ran into this problem.
+Its authors' initial pre-survey cited how networks learn as an important topic to cover, but the tool did not get there because it had to explain the more complicated structure of the CNN.
+The simple multilayer perceptron is easy to understand and still teaches the core principles that more advanced models use.
+Part 4 notes that chatbots learn by the same loop at a far larger scale.
+
+\textbf{Squared error rather than cross-entropy.}
+Cross-entropy is the standard loss for classification \cite{Goodfellow2016}, but explaining it requires logarithms.
+Squared error is easier to explain and still gets the purpose of the loss function across.
+The lessons also use a simpler error measure than training itself: Parts 3 and 4 turn the outputs into percentages that add up to 100\% and add up the squared gaps, while the training engine uses sigmoid outputs and the average of the squared gaps.
+
+% ===========================================================================
+\section{Evaluation Metrics}
+\label{sec:metrics}
+
+To determine whether NN-Tutor met the learning objectives described in Section~\ref{sec:tutorial}, a user study with ten participants was conducted.
+Participants were selected through convenience sampling and asked to self-report their familiarity with neural networks.
+Ten participants who reported no previous knowledge of how neural networks function were chosen.
+Each participant then completed the tutorial and took part in a semi-structured interview.
+The semi-structured interview format let me ask follow-up questions, probe misconceptions, and hear participants explain ideas in their own words.
+Each interview followed a loose set of guiding questions, with follow-up questions added as needed:
+\begin{itemize}
+    \item \textbf{Q1:} Describe a neural network, including its parts and how it goes from input to making its guess.
+    \item \textbf{Q2:} What changes within a network as it improves its guess?
+    \item \textbf{Q3:} How does a neural network calculate what needs to change to improve its guess?
+    \item \textbf{Q4:} How can it implement this change throughout the whole network?
+    \item \textbf{Q5:} Can you connect how this information could be used to answer one of the three guiding questions posed on the home page?
+\end{itemize}
+
+This format was chosen to replace the original evaluation plan of a static pre- and post-test.
+In the original plan, participants would be asked a set of questions about how a neural network learns, would then go through the tutorial, and would then be asked a similar but slightly different set of questions.
+The change in their scores on the two tests would give me a rough understanding of whether or not they learned anything from the tutorial.
+This plan was replaced because written pre- and post-tests did not allow me to probe depth of understanding.
+The test questions could easily be completed by repeating learned definitions, which would not reflect an increased ability to critically evaluate neural networks.
+The semi-structured interview format allowed me to ask follow-up questions to gauge whether the user really understood a concept or was just repeating terminology.
+Additionally, static exam questions trapped users in a binary correct-or-incorrect format.
+The interviews instead allowed users to explain their thinking even if it was only partially correct.
+Notes were taken during the interviews for later scoring and analysis.
+
+\subsection{Explanation Quality and Completeness}
+
+Each explanation given in the interview was then graded on how well the participant was able to answer the first four questions.
+Each question was given a score of 0 if the user was not able to answer, 1 if the user could give a partial answer, and 2 if the user could give a complete answer, for a total score out of 8.
+A complete answer explained the concept correctly in the user's own words; a partial answer named the idea but could not explain it, or contained a misconception.
+
+\subsection{Reasoning}
+
+The fifth question in the user interviews asked participants to use what they had learned in the tutorial to answer one of the three guiding questions from the tutorial's start page: why a network can confuse things that look very different to a person, why the data it trains on matters, or how a machine can learn without humans telling it explicit rules.
+Because none of these questions are answered directly in the tutorial, Q5 tests a participant's ability to take the information learned from the tutorial and use it to critically evaluate neural network behavior.
+Answers were scored on the same 0 to 2 scale.
+
+% ===========================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+This section reports participants' interview scores for each of the two learning objectives, and then analyzes the distribution of the scores to see what they reveal about the tutorial design and the limits of the medium.
+
+\subsection{Understanding How a Network Learns (LO1)}
+
+Participants scored a mean of 6.5 out of 8 on the four questions aimed at completeness of understanding (Figure~\ref{fig:participants}).
+Eight of the ten participants scored 6 or higher, with two achieving a perfect score.
+The remaining two participants both scored 4.
+
+Questions were compared by how many participants were able to give a complete, partial, or no answer (Figure~\ref{fig:questions}).
+Every participant was able to give at least a partial answer for Q1, with eight participants giving complete answers; the two partial responses came from small misconceptions about individual parts of the network.
+Every participant was able to give a complete answer for Q2.
+For Q3, participants gave seven complete answers and three partial answers.
+Q4 saw a drop-off in demonstrated understanding: only two participants answered it completely, six gave partial answers, and two could not answer.
+Most participants were able to give partial answers describing blame being passed back through the network, but could not explain why or how this works at the same technical level as their explanations for Q3.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{results-by-participant.jpg}
+    \caption{Each participant's explanation score on Q1--Q4 (out of 8). The dashed line marks the mean, 6.5.}
+    \label{fig:participants}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{results-by-question.jpg}
+    \caption{Scores by question for all ten participants. Q1--Q4 measure explanation (LO1); Q5 measures reasoning about AI behavior (LO2).}
+    \label{fig:questions}
+\end{figure}
+
+\subsection{Reasoning About AI Behavior (LO2)}
+
+Nine of the ten participants were able to give a complete answer to Q5, and the tenth gave a partial answer.
+This made Q5 the second-highest-scoring question, even though it was the only question whose answer was not taught explicitly in the tutorial.
+Most participants chose to answer the second guiding question: ``Why is the data we train a neural network on important?''
+This makes sense, since it is the closest to the material covered in the tutorial and is hinted at throughout all four parts.
+
+\subsection{Discussion}
+
+The results suggest that NN-Tutor largely met both learning objectives.
+Participants with no prior knowledge of neural networks could explain the core steps that a network takes to learn, as well as the basic architecture of a multilayer perceptron.
+
+The biggest gap was in participants' explanations of backpropagation.
+There was a severe drop-off in participants' ability to answer the fourth interview question.
+This aligns with prior work: CNN Explainer's survey found that backpropagation was among the topics students found hardest \cite{Wang2021}.
+Future work will involve breaking down Part 4 and adding and adjusting visualizations to make it easier to understand.
+
+An important finding is that even without a thorough understanding of backpropagation, participants were able to reason well about AI behavior.
+This suggests that the ideas from Parts 1 to 3 were sufficient for meeting LO2.
+This matters because it implies that novices who are taught the basic functionality of neural networks, even without being introduced to the math, are able to meet AI literacy benchmarks.
+
+\textbf{Limitations.}
+Ten participants cannot support statistical claims, and because they were recruited through convenience sampling, they are not a fully representative sample of the tutorial's target audience.
+The tutorial, interpretive design choices, user interviews, and scoring were all done by me, which may introduce bias into the results.
+I have an inherent interest in the tutorial working well, which may introduce implicit bias into the scoring of interview responses.
+Lastly, interviews were conducted immediately after each participant completed the tutorial, so how much of the information participants retain is unknown.
+
+% ===========================================================================
+\section{Ethical Considerations}
+\label{sec:ethics}
+
+\subsection{Access and Inequity}
+\label{sec:access}
+
+NN-Tutor is free, needs no account or installation, and runs in any modern browser, which removes the barriers of paid courses and installed software.
+However, the program still downloads about 12\,MB, mostly the MNIST data, and the training thread holds all 70,000 images in memory, which favors learners with recent devices and fast connections.
+The tutorial is available only in English, and drawing a digit in the playground needs a mouse, finger, or pen.
+Additionally, no full accessibility audit against the Web Content Accessibility Guidelines \cite{W3C2018} has been done.
+
+\subsection{Research Ethics}
+
+Consent for all interviews was obtained beforehand, and participant names were made anonymous.
+The tutorial itself does not store or transmit any data about its users.
+
+% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+NN-Tutor is a free interactive tutorial that teaches beginners how neural networks learn by following a small network, trained live in the learner's browser, through four parts of increasing depth.
+In interviews after the tutorial, participants with no prior knowledge of neural networks scored a mean of 6.5 out of 8 on explaining how a network learns, and nine of ten could apply that understanding to reason about AI behavior.
+Backpropagation remained the hardest idea to explain.
+Future work could strengthen Part 4, let learners change the training data, address the accessibility issues described in Section~\ref{sec:access}, test with a larger and more diverse group of participants, and test for retention of information after several weeks.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+% ===========================================================================
+\section*{Appendix: Replication Instructions}
+\label{app:replication}
+
+\textbf{Requirements.} Node.js 22 and npm 10 on Linux, macOS, or Windows, and a modern browser.
+Exact package versions are pinned in \texttt{package-lock.json}, including React 19.3.0, Vite 8.3.2, TypeScript 6.0.3, and Vitest 5.0.5.
+No machine learning library is used.
+
+\textbf{Install.}
+{\footnotesize
+\begin{verbatim}
+git clone \
+https://github.com/Elias23314/NeuralNetworktutor
+cd NeuralNetworktutor
+npm ci
+\end{verbatim}
+}
+
+\textbf{Run the tests.} \texttt{npm test} runs all 38 tests: fast unit tests and slower data tests that load the real MNIST files from \texttt{public/mnist}. All should pass.
+
+\textbf{Run the site.} \texttt{npm run dev} starts a development server at \texttt{http://localhost:5173}.
+For the production build, run \texttt{npm run build} and then \texttt{npm run preview}.
+The site must be served over HTTP; opening \texttt{dist/index.html} directly from disk does not work, because browsers block Web Workers and data requests from \texttt{file://} pages.
+
+\textbf{Data.} \texttt{public/mnist} holds the four original MNIST files, unmodified, which the site and the tests read directly.
+
+\textbf{Expected results.} Every learner's network starts from the same seed (7). In the playground at the default nudge size, test accuracy reaches about 92\% after one pass of 60,000 images.
+
+\textbf{Study data.} [Where the anonymized interview notes and score sheet are stored.]
+
+\section*{Appendix: Code Architecture Overview}
+\label{app:architecture}
+
+NN-Tutor is a React and TypeScript web app. Everything including the training of the network is run on the users browser. 
+The code is split into four layers, shown in Figure~\ref{fig:architecture}.
+
+Every page of the tutorial has its own folder including the start page. Common elements that are used throughout the project sit in 
+Each tutorial page (the start page, Parts 1 to 4, and the playground) has its own folder, and pieces every page shares, such as headings, quizzes, and the navigation bar, sit in common folders. The math functions \verb|error.ts|, \verb|slope.ts| and \verb|blame.ts|  also sit here. 
+At the bottom, the engine holds all the neural network math in plain TypeScript with no interface code, so the same code runs in the page, in a background thread, and in the automated tests.
+
+The engine stores the  network as flat arrays of weights.
+The  forward pass uses ReLU in the hidden layers and a sigmoid for the outputs. (as explained earlier this is different from what the tutor teaches)
+Backpropagation finds every weight's gradient in one backward sweep of the squared error.
+A trainer runs gradient descent on shuffled batches sizes of 32, and a seeded random number generator (seed 7) gives every learner the same starting network, so pages can point to specific nodes and digits and stay correct.
+One pass over the 60,000 training images takes several seconds, so training runs in Web Workers on their own threads to keep the page responsive.
+The playground trains live under the learner's control, while Parts 2 to 4 read snapshots of the network at fixed points in one training run, which their worker keeps once computed so revisiting a page does not retrain.
+For small experiments on a single image, such as turning one weight or running one backward pass, pages call the engine directly, since each takes under a millisecond.
+The MNIST digits ship as compressed files that the worker downloads and unpacks when a page loads.
+Unit tests check each helper, and data tests run the real MNIST files to confirm that every example the text relies on still behaves as described.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, text width=#1},
+  box/.default=3.5cm,
+  layer/.style={draw, rounded corners=3pt, fill=black!6, inner sep=4pt},
+  arr/.style={-{Latex[length=1.6mm]}, thick},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}
+]
+% pages
+\node[box=7.2cm, fill=black!6] (pages) at (0,0)
+  {\textbf{Pages} (main thread, one folder each)\\[1pt]
+   Start \quad Part 1 \quad Part 2 \quad Part 3 \quad Part 4 \quad Playground};
+% middle row
+\node[box] (shared) at (-1.95,-1.3)
+  {\textbf{Shared UI and lesson math}\\ headings, quizzes, navigation;\\ percentages, error, blame};
+\node[box] (hooks) at (1.95,-1.3)
+  {\textbf{Worker hooks}\\ live training (playground);\\ snapshots of one run (Parts 2--4)};
+% worker
+\node[box, dashed, very thick] (worker) at (1.95,-2.95)
+  {\mbox{\textbf{Training workers} (own thread)}\\ run commands, report state,\\ keep finished runs};
+% engine
+\node[box=7.2cm, fill=black!6] (engine) at (0,-4.45)
+  {\textbf{Engine} (plain TypeScript, no React)\\[1pt]
+   network: forward, backward \quad trainer: one training run\\
+   MNIST: parse, batch, score \quad drawing: to $28\times28$};
+% data and tests
+\node[box=2.9cm] (data) at (1.95,-5.8) {\textbf{MNIST files}\\ 70,000 digits, compressed};
+\node[box=2.9cm] (tests) at (-1.95,-5.8) {\textbf{Automated tests}\\ unit and real-data tests};
+% arrows
+\draw[arr] (pages.south -| shared) -- (shared);
+\draw[arr] (pages.south -| hooks) -- (hooks);
+\draw[arr] (hooks) -- node[lbl, right=1pt]{messages} (worker);
+\draw[arr] (shared.south) -- (shared.south |- engine.north) node[lbl, pos=0.45]{small experiments};
+\draw[arr] (worker) -- (worker |- engine.north);
+\draw[arr] (data) -- node[lbl, right=1pt]{fetch} (data |- engine.south);
+\draw[arr] (tests) -- node[lbl, left=1pt]{check} (tests |- engine.south);
+\end{tikzpicture}
+\caption{Code architecture. Training runs in background workers; pages call the engine directly for small single-image experiments.}
+\label{fig:architecture}
+\end{figure}
+
+\end{document}

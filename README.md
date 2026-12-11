@@ -12,6 +12,13 @@ trains for real in the browser.
 - **Part 4, How does the network know what to change?** The backward pass finds every weight's slope in one trip.
 - **Playground:** train the network yourself, then test it on your own handwriting.
 
+## Paper
+
+The comps paper that describes and evaluates the tutorial is in [`paper/`](paper/): the final PDF
+([`NN-Tutor-paper.pdf`](paper/NN-Tutor-paper.pdf)) and its LaTeX source (`main.tex`, `references.bib`, the
+`oxycomps.sty` style and `figures/`). Build it with `pdflatex main && bibtex main && pdflatex main && pdflatex main`,
+or upload the folder to Overleaf.
+
 ## Running it
 
 ```sh
